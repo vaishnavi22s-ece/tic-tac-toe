@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XOX Game</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); color: white; min-height: 100vh; margin: 0; padding-top: 30px; }
+  #board { display: grid; grid-template-columns: repeat(3, 90px); gap: 10px; justify-content: center; }
+  button { border: none; border-radius: 12px; background: white; font-weight: bold; cursor: pointer; padding: 10px 20px; }
+  #board button { height: 90px; font-size: 40px; padding: 0; }
+  .X { color: #e64980; }
+  .O { color: #1c7ed6; }
+</style>
+</head>
+<body>
+  <h1>XOX Game</h1>
+  <p id="status">Your turn (X)</p>
+  <div id="board"></div>
+  <p><button onclick="location.reload()">Restart</button></p>
+<script>
+  const status = document.getElementById('status');
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const cells = [];
+  let over = false, waiting = false;
+
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement('button');
+    cell.onclick = () => {
+      if (over || waiting || cell.textContent) return;
+      play(cell, 'X');
+      if (!over) {
+        waiting = true;
+        status.textContent = "Computer is thinking...";
+        setTimeout(computer, 500);
+      }
+    };
+    cells.push(cell);
+    document.getElementById('board').appendChild(cell);
+  }
+
+  function play(cell, p) {
+    cell.textContent = p;
+    cell.className = p;
+    if (wins.some(w => w.every(n => cells[n].textContent === p))) {
+      status.textContent = p === 'X' ? "You win!" : "Computer wins!";
+      over = true;
+    } else if (cells.every(c => c.textContent)) {
+      status.textContent = "It's a draw!";
+      over = true;
+    }
+  }
+
+  function findMove(p) {
+    for (const w of wins) {
+      const empty = w.filter(n => !cells[n].textContent);
+      if (empty.length === 1 && w.filter(n => cells[n].textContent === p).length === 2) return cells[empty[0]];
+    }
+  }
+
+  function computer() {
+    const free = cells.filter(c => !c.textContent);
+    const move = findMove('O') || findMove('X') ||
+      (!cells[4].textContent ? cells[4] : free[Math.floor(Math.random() * free.length)]);
+    play(move, 'O');
+    waiting = false;
+    if (!over) status.textContent = "Your turn (X)";
+  }
+</script>
+</body>
+</html>
